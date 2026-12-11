@@ -1,172 +1,121 @@
+# DesignGenAI
+
+DesignGenAI trains a small two-layer PyTorch network on page layouts (a header, sidebar, content area and footer, each a rectangle) and samples new layouts from it by feeding it random numbers.
+
+**Status.** An experimental implementation, run from a source checkout. The repository contains training and generation code and no trained model. It records no measurement of how good the generated layouts are; the tests use small synthetic inputs.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
+[Documentation](https://automate-capture.github.io/design-genai/)
+
 <p align="center">
-  <img src="assets/hero.jpg" alt="DesignGenAI" width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/figures/pipeline-dark.svg">
+    <img src="docs/assets/figures/pipeline-light.svg" alt="Training: a design JSON of four rectangles becomes a 128-number input and a 512-number target, and a two-layer network DesignGeneratorNet is trained to map one to the other. Generation: a random 128-number vector goes through the trained network, the 512 numbers that come out are turned back into four rectangles, and an HTML step that is not included in the repository would render them." width="820">
+  </picture>
 </p>
 
-<h1 align="center">DesignGenAI</h1>
+A design here is a JSON file with the keys `header`, `sidebar`, `content` and `footer`, each `null` or `{"x", "y", "width", "height"}` in pixels. `dataset_builder` scales these onto a 1000 x 800 canvas and writes them into two vectors: a 128-number input and a 512-number target, which hold the same rectangle coordinates at different offsets. Colours are not read from the design; every present region gets the constant 0.5. `train` fits `DesignGeneratorNet` (`Linear`, `ReLU`, `Linear`, 128 to 256 to 512) to map input to target with SGD and mean squared error, and saves the weights.
 
-<p align="center">
-  <strong>Generating structured design specifications from type embeddings using ANE-accelerated neural networks.</strong>
-</p>
+`generate` draws a random 128-number vector from a standard normal distribution, runs it through the network and reads the 512 numbers back as four rectangles. **The design type is not used.** `--type landing` only checks that the name is one of `landing`, `dashboard` or `blog` and copies it into the output as `design_type`. Those three names are also how `dataset_builder` labels training designs, by which regions are present, and the labels are saved in the `.npz` file but `train` does not use them. The random inputs are not like the training inputs, which lie between 0 and 1, so what the network produces from them is whatever it extrapolates; the repository has no evaluation of it.
 
-<p align="center">
-  <a href="https://github.com/Automate-Capture/design-genai"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License MIT"></a>
-  <a href="https://github.com/Automate-Capture/design-genai"><img src="https://img.shields.io/badge/Python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
-  <a href="https://github.com/Automate-Capture/design-genai"><img src="https://img.shields.io/badge/Tests-7%20Files-green.svg" alt="7 Test Files"></a>
-</p>
+**"ANE".** The name refers to the Apple Neural Engine. `train.py` uses a function from the separate [ane-trainer](https://github.com/Automate-Capture/ane-trainer) package if it is installed and otherwise runs a plain PyTorch step on the CPU. That repository says nothing in it runs on the Neural Engine yet. `train.py` with `ane_trainer` installed is untested.
 
----
+**Part of a small set.** The region dictionary it produces is the one [design2web](https://github.com/Automate-Capture/design2web) returns from `detect_layout_regions`. `generate.py` renders its output by calling `generate_html_structure`, `generate_css` and `write_output` from a `sources/0c16ae7e/` folder that is not in this repository; design2web's `html_generator.py` and `output_writer.py` define functions with those names. [design-loop-ai](https://github.com/Automate-Capture/design-loop-ai) looks for the same `sources/0c16ae7e/` folder, and [webgenai](https://github.com/Automate-Capture/webgenai) returns the same region format from a trained classifier.
 
-DesignGenAI is a technically robust framework designed to automate the generation of structured design specifications. It leverages type embeddings to drive a neural network that maps abstract design types (like 'landing page' or 'dashboard') into concrete JSON component vectors. This allows for the programmatic creation of design blueprints.
+## Install
 
-The system is built around an ANE-accelerated training pipeline, enabling the model to learn complex structural patterns from existing design datasets. The ultimate goal is to output valid, distinct HTML pages directly from the model's generated specifications.
-
----
-
-## Quick Start
-
-Install the package:
+The repository is not on PyPI. Clone it and install NumPy and PyTorch:
 
 ```bash
-pip install design-genai
+git clone https://github.com/Automate-Capture/design-genai.git
+cd design-genai
+pip install numpy torch
 ```
 
-### 1. Build a training dataset
+The repository is `design-genai`; the Python package is `design_generator`. Run the commands below from the checkout (Python 3.10 or later). Installing the checkout with pip is untested.
 
-Convert a directory of design JSON files into a `.npz` training file:
+`design_generator.generate` loads three files at import time and fails with `FileNotFoundError` if they are missing, including for `python -m design_generator`. They are not in this repository. If you have a [design2web](https://github.com/Automate-Capture/design2web) checkout next to this one, copy its files:
 
 ```bash
-python -m design_generator.dataset_builder --input-dir ./my_designs --output training_data.npz
+mkdir -p sources/0c16ae7e
+cp ../design2web/html_generator.py ../design2web/output_writer.py ../design2web/types.py sources/0c16ae7e/
 ```
 
-Each JSON file must contain `header`, `sidebar`, `content`, and `footer` keys with `{x, y, width, height}` region dicts (or `null` for absent regions).
+(`types.py` is needed because those two files load it from their own folder.) Without this step only `design_generator.model`, `dataset_builder` and `train` can be used.
 
-### 2. Train the model
+## Try it
 
-```bash
-python -m design_generator.train --input training_data.npz --epochs 10 --output model.pt
-```
-
-Optional flags: `--batch-size 8`, `--learning-rate 0.01`, `--log-file loss.json`.
-
-### 3. Generate design specifications
-
-```bash
-python -m design_generator.generate --model model.pt --type landing --count 10 --output ./output
-```
-
-Valid design types: `landing`, `dashboard`, `blog`.
-
-> **Important limitation:** The `generate` module's HTML output stage depends on an
-> external `html_generator` and `output_writer` module (from the original build
-> environment) that is **not bundled** with this package. The model inference and
-> spec generation work standalone, but the final HTML rendering step will fail
-> without this dependency. See [Known Limitations](#known-limitations) below.
-
-## What Can You Do?
-
-### Data Preparation
-The `dataset_builder` module converts raw design JSONs into structured `.npz` training data, assigning labels (`landing`, `dashboard`, `blog`) via heuristics based on which regions are present.
-
-### Model Training
-The `train` module trains the `DesignGeneratorNet` using ANE acceleration (with automatic CPU fallback). It loads `.npz` data, runs the training loop with SGD + MSE loss, and saves weights to a `.pt` file.
-
-### Design Specification Generation
-The `generate` module loads a trained model, samples random 128-dim embeddings, runs forward inference to produce 512-dim component vectors, and inverts them back into region-based design specifications (header, sidebar, content, footer with pixel coordinates).
-
-## Architecture
-
-The system follows a clear pipeline:
-
-1.  **Data Ingestion (`dataset_builder`):** Converts raw JSONs into labeled `.npz` training data.
-2.  **Model Definition (`model`):** Defines `DesignGeneratorNet`: a 2-layer feedforward network mapping 128-dim embeddings to 512-dim component vectors.
-3.  **Training (`train`):** Uses ANE acceleration (with CPU fallback) to train the model.
-4.  **Inference (`generate`):** Samples embeddings, runs model forward pass, inverts component vectors to region specs.
-
-```mermaid
-graph TD
-    A[Design JSONs] --> B[dataset_builder]
-    B --> C[training_data.npz]
-    C --> D[train / ANE Trainer]
-    D --> E[model.pt]
-    F[User Input: type + count] --> G[generate]
-    E --> G
-    G --> H[JSON Design Specs]
-    H --> I[HTML Converter *]
-    I --> J[Final HTML Output]
-
-    style I stroke-dasharray: 5 5
-```
-
-*\* HTML converter is an external dependency not included in this package.*
-
-## API Reference
-
-### `design_generator.model.DesignGeneratorNet`
-
-2-layer feedforward neural network (`Linear -> ReLU -> Linear`).
+This makes twenty toy layouts, trains for a few seconds on the CPU, and generates three pages. The toy data only shows that the pieces connect; it is not a dataset.
 
 ```python
-from design_generator.model import DesignGeneratorNet
+# make_toy_designs.py
+import json
+from pathlib import Path
 
-model = DesignGeneratorNet(input_dim=128, hidden_dim=256, output_dim=512)
+Path("designs").mkdir(exist_ok=True)
+for i in range(20):
+    h = 60 + 3 * i
+    with_sidebar = i % 2 == 0
+    design = {
+        "header": {"x": 0, "y": 0, "width": 1000, "height": h},
+        "sidebar": {"x": 0, "y": h, "width": 200 + 5 * i, "height": 640 - h} if with_sidebar else None,
+        "content": {"x": 200 if with_sidebar else 0, "y": h, "width": 800 if with_sidebar else 1000, "height": 640 - h},
+        "footer": {"x": 0, "y": 700, "width": 1000, "height": 100},
+    }
+    Path(f"designs/d{i}.json").write_text(json.dumps(design))
 ```
-
-*   `__init__(input_dim=128, hidden_dim=256, output_dim=512)`: Initializes the network with configurable layer dimensions.
-*   `forward(x)`: Forward pass. Input shape `(batch_size, input_dim)`, output shape `(batch_size, output_dim)`.
-
-### `design_generator.dataset_builder`
-
-Converts design JSON directories into `.npz` training data.
-
-*   `load_designs(directory) -> List[Dict]`: Loads and validates all `.json` files from a directory.
-*   `vectorize_design(design_json, seed=42) -> Tuple[ndarray, ndarray]`: Returns `(design_vector[128], component_vector[512])` as float32 arrays.
-*   `assign_labels(design_jsons) -> ndarray`: Returns int64 label array indexing into `DESIGN_TYPES = ['landing', 'dashboard', 'blog']`.
-
-### `design_generator.train`
-
-Training loop with ANE acceleration and CPU fallback.
-
-*   `load_training_data(input_file) -> Tuple[ndarray, ndarray, ndarray, List[str]]`: Loads and validates `.npz` training data.
-*   `create_data_loader(design_vectors, component_vectors, batch_size)`: Yields `(batch_x, batch_y)` tensor tuples with shuffled indices.
-
-CLI: `python -m design_generator.train --input data.npz --epochs 5 --output model.pt`
-
-### `design_generator.generate`
-
-Inference and design spec generation from trained models.
-
-*   `load_model(model_path) -> DesignGeneratorNet`: Loads a `.pt` checkpoint and returns the model in eval mode.
-*   `sample_design_embedding(design_type, design_types_list, rng) -> ndarray`: Samples a 128-dim float32 embedding from N(0,1).
-*   `generate_design_spec(model, embedding, design_type_label) -> Dict`: Runs model inference and returns a region dict with keys `{header, sidebar, content, footer, design_type}`.
-*   `inverse_vectorize_design(component_vector) -> Dict`: Converts a 512-dim vector back to pixel-coordinate region dicts.
-
-CLI: `python -m design_generator.generate --model model.pt --type landing --count 10`
-
-## Known Limitations
-
-The `generate` module imports `html_generator` and `output_writer` from a `sources/0c16ae7e/` path that existed in the original build environment but is not included in this release. This means:
-
-- **Works standalone:** Model loading, embedding sampling, forward inference, spec generation, and `inverse_vectorize_design` all function correctly without any external dependency.
-- **Requires external dependency:** The `generate_html()` function and the CLI's HTML file output stage will crash on import because the HTML converter modules are not bundled.
-- **Workaround:** Use `load_model`, `sample_design_embedding`, and `generate_design_spec` directly in Python to get JSON design specifications without HTML rendering. Alternatively, provide your own `sources/0c16ae7e/html_generator.py` and `output_writer.py` modules.
-
-## Testing
-
-The project has 7 test files covering the dataset builder, model, training, generation spec logic, and CLI:
 
 ```bash
-pip install -e ".[dev]"
-pytest tests/
+python make_toy_designs.py
+python -m design_generator.dataset_builder --input-dir designs --output training_data.npz
+python -m design_generator.train --input training_data.npz --epochs 20 --output model.pt
+python -m design_generator.generate --model model.pt --type landing --count 3 --output out
 ```
 
-## Research Background
+The last command writes `out/index_0/index.html` to `out/index_2/index.html` (the program logs at warning level only, so it prints nothing on success). In one CPU run of these commands (20 toy designs, 20 epochs) the loss went from 0.0168 to 0.0165, and layouts generated from the random inputs were not coherent: rectangles overlapped or had zero width. That run is not recorded in the repository. All page colours are grey (`rgb(128, 128, 128)`), because no colour is learned.
 
-This project is inspired by recent advancements in generative AI applied to structured data synthesis. While the core concept of mapping semantic types to structural outputs is established, the specific application of ANE acceleration to design specification generation represents a novel technical contribution in this domain.
+The spec can also be inspected without writing HTML (this still needs the `sources/` folder, for the import):
 
-## Contributing
+```python
+import numpy as np
+from design_generator.dataset_builder import DESIGN_TYPES
+from design_generator.generate import generate_design_spec, load_model, sample_design_embedding
 
-We welcome contributions! Please see our [contribution guidelines](CONTRIBUTING.md) for details on submitting pull requests or reporting issues.
+model = load_model("model.pt")
+rng = np.random.default_rng(42)
+embedding = sample_design_embedding("landing", DESIGN_TYPES, rng)
+print(generate_design_spec(model, embedding, "landing"))
+# {'header': {'x': ..., 'y': ..., 'width': ..., 'height': ...}, 'sidebar': ..., 'content': ..., 'footer': ..., 'design_type': 'landing'}
+```
 
-## License
+## Reference
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+### Modules
+
+| Module | What it provides |
+|---|---|
+| `design_generator.model.DesignGeneratorNet(input_dim=128, hidden_dim=256, output_dim=512)` | The network. `forward(x)` takes `(batch, 128)` and returns `(batch, 512)` |
+| `design_generator.dataset_builder` | `load_designs(directory)`, `vectorize_design(design_json, seed=42)` returning `(design_vector[128], component_vector[512])`, `assign_labels(design_jsons)`, constant `DESIGN_TYPES`. CLI flags `--input-dir`, `--output`, `--seed`, `--count` |
+| `design_generator.train` | `load_training_data(input_file)`, `create_data_loader(design_vectors, component_vectors, batch_size)`. CLI flags `--input`, `--epochs` (5), `--batch-size` (8), `--output` (`model.pt`), `--log-file`, `--learning-rate` (0.01) |
+| `design_generator.generate` | `load_model(model_path)`, `sample_design_embedding(design_type, design_types_list, rng)`, `generate_design_spec(model, embedding, design_type_label)`, `inverse_vectorize_design(component_vector)`, `generate_html(design_spec, index, output_dir)`. CLI flags `--model`, `--type` (`landing`), `--count` (10), `--output` (`./`), `--seed` (42) |
+
+`--log-file` writes the loss per epoch as JSON.
+
+### Repository layout
+
+```
+design_generator/    the package: model, dataset_builder, train, generate
+tests/               pytest tests
+docs/                MkDocs site source
+paper/               write-up (see below)
+docs/assets/figures/ the figure above, and src/figures.py that rebuilds it
+```
+
+### The paper in this repository
+
+`paper/DesignGenAI-Young2026.pdf` (source `paper/main.tex`) is the organisation's write-up of this project, not an external paper. It reports results, for example that most generated pages had valid structure. No file in the repository records those results, so none are repeated here. This is one of the organisation's experimental implementations; published code alone does not establish independent reproduction or production readiness.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
