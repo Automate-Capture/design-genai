@@ -16,6 +16,8 @@ pip install -e ".[dev]"
 pytest tests/
 ```
 
+Four test files import `design_generator.generate`, which needs the `sources/0c16ae7e/` files described in [Installation](getting-started/installation.md). Without them those files fail at collection and the other 65 tests run.
+
 ## Code Style
 
 - Follow PEP 8 conventions

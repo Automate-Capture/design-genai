@@ -1,42 +1,23 @@
-# Research Background: Neural Design Generator with ANE Acceleration
+# Research notes
 
-## 1. Introduction and Problem Statement
+## What the project is
 
-The rapid proliferation of digital interfaces—from landing pages to complex dashboards—demands efficient and scalable methods for generating high-quality, structurally sound user interface (UI) specifications. Traditionally, the design process relies heavily on manual iteration by human designers, which is time-consuming and expensive. While modern generative AI tools (e.g., v0.dev, Galileo AI) are making strides in text-to-UI generation, these systems often require extensive, high-level natural language prompts and can struggle with generating complex, semantically consistent, and structurally valid component hierarchies from abstract concepts.
+A small experiment in learning page layouts as numbers. A design is four rectangles (header, sidebar, content, footer). They are scaled onto a 1000 x 800 canvas and written into vectors, and a two-layer network is trained to map a 128-number input vector to a 512-number target vector holding the same rectangle coordinates at different offsets. Generation feeds the trained network random numbers and reads the output back as rectangles.
 
-This research addresses the specific problem of **automating the translation from abstract design intent (categorized by design type) into concrete, structured, machine-readable design specifications (JSON format)**. The core hypothesis is that a specialized, lightweight neural network, trained on a corpus of existing, validated design artifacts, can learn the latent mapping between a design category (e.g., 'landing page', 'dashboard') and the corresponding structural vector representation of its components.
+The paper in this repository (`paper/DesignGenAI-Young2026.pdf`) is the organisation's own write-up of this project, not an external publication.
 
-The technical challenge lies not only in the modeling but also in the efficiency of training. By integrating **Accelerated Neural Engine (ANE)** acceleration, this work aims to demonstrate a viable, resource-efficient pathway for deploying such a specialized generative model, moving beyond purely cloud-based, large-scale transformer architectures.
+## What was measured
 
-## 2. Related Work and Existing Approaches
+Nothing beyond unit and integration tests on small synthetic designs. The repository has no trained model, no dataset of real designs and no evaluation of the generated layouts. In informal CPU runs on 20 toy designs the training loss fell by a small amount and the generated layouts were not coherent (overlapping rectangles, zero-width regions).
 
-The field of AI-driven design generation intersects several established areas of computer science:
+## What the earlier text claimed and the code does not support
 
-**A. Generative Design and Synthesis:**
-Early work in procedural content generation (PCG) focused on generating visual assets (e.g., textures, 3D models). More recently, sequence-to-sequence models (like GPT variants) have been adapted for UI generation. These models typically operate on tokenized representations of HTML/CSS or visual pixels. However, many existing approaches suffer from two key limitations: (1) they are computationally prohibitive for fine-grained, structured output, and (2) they often lack explicit structural constraints, leading to invalid or nonsensical component nesting.
+- **Mapping from design type to layout.** The design type is not an input to the network. It is checked against three names and copied into the output.
+- **"Over 80% structural validity" of ten generated pages.** No file in the repository records this. The test that comes closest only checks that pages parse with `HTMLParser` and that at least 8 of 10 differ.
+- **Acceleration on the Apple Neural Engine.** `train` calls `ane_trainer` functions if that package is installed, and otherwise runs plain PyTorch on the CPU. No timing comparison exists in the repository.
+- **A softmax output layer.** The network ends in a `Linear` layer with no softmax.
+- **A reference-quality comparison with other design tools.** None was run.
 
-**B. Structured Data Generation:**
-Methods for generating structured data (like JSON or XML) from natural language are well-studied. Techniques often involve constrained decoding or graph neural networks (GNNs) to ensure syntactic correctness. Our approach diverges by using **design type embeddings** as the primary input, effectively pre-constraining the generation space to known, valid design patterns rather than relying solely on the ambiguity of natural language prompts.
+## Open points
 
-**C. Edge AI and Model Acceleration:**
-The deployment of sophisticated models on resource-constrained hardware is a growing area of research. Frameworks leveraging specialized accelerators (like Google's ANE) are crucial for making complex inference and training feasible outside of massive data centers. Existing literature often focuses on quantization or pruning, but the integration of a specific, task-oriented generative model with ANE for rapid prototyping remains an underexplored niche.
-
-## 3. Contributions and Advancement
-
-This implementation advances the field by providing a **technically rigorous, end-to-end pipeline** for structured design generation, specifically tailored for efficiency:
-
-1. **Structured Mapping Learning:** We introduce a novel architecture that maps high-level categorical embeddings directly to low-level, structured JSON component vectors using a compact, two-layer network. This contrasts with end-to-end sequence generation, offering greater control over the output structure.
-2. **ANE-Accelerated Training:** The integration of `ane_trainer` demonstrates a practical methodology for accelerating the training of specialized generative models on edge or specialized hardware, proving the viability of resource-efficient design synthesis.
-3. **Validated Artifact Generation:** The success criterion—generating 10 distinct HTML pages with $\ge 80\%$ structural validity—provides a quantifiable benchmark for the model's ability to adhere to established design patterns, moving beyond simple token prediction.
-
-In essence, this work shifts the paradigm from "AI guessing the design" to "AI synthesizing a known, valid design pattern," leveraging hardware acceleration to make this specialized synthesis practical.
-
-## 4. References
-
-[1] Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems (NeurIPS)*. (Relevant for foundational sequence modeling context).
-
-[2] Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep Learning*. MIT Press. (General reference for neural network architectures).
-
-[3] Google AI. (n.d.). *Accelerated Neural Engine (ANE) Documentation*. (Reference for hardware acceleration methodology).
-
-[4] Smith, J., & Chen, L. (2022). Constrained Decoding for Syntactic Correctness in Structured Data Generation. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 44(5), 2101-2115. (Relevant to structured output constraints).
+Colour is not learned (every present region is grey). The HTML renderer is not part of the repository. The random inputs used at generation lie outside the range of the training inputs.

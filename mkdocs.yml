@@ -1,6 +1,6 @@
 site_name: DesignGenAI
 site_url: https://automate-capture.github.io/design-genai/
-site_description: "Generates designs from type embeddings using ANE-accelerated neural networks."
+site_description: "Trains a two-layer PyTorch network on page-layout rectangles and samples new layouts from random input vectors."
 site_author: Andrew Young
 repo_url: https://github.com/Automate-Capture/design-genai
 repo_name: Automate-Capture/design-genai

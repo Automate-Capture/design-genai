@@ -1,51 +1,37 @@
-# Architecture: DesignGenAI
+# Architecture
 
-DesignGenAI is a generative AI framework designed to automate the creation of valid, structured web designs (represented as JSON) from high-level design type specifications. The system leverages deep learning to learn the mapping between abstract design concepts (like "landing page" or "dashboard") and the concrete structural components required to build them. The architecture is modular, separating data preparation, model definition, training, and final generation into distinct, manageable components.
+DesignGenAI is four small modules in the `design_generator` package: read designs, define a network, train it, and sample from it. It learns to reproduce page-layout rectangles; it does not learn a mapping from a design type to a layout.
 
-## System Overview
-
-The core objective of DesignGenAI is to bridge the gap between design intent and executable code structure. It achieves this by training a neural network to predict the JSON structure of a design based on its categorical type. The pipeline flows sequentially: raw design data is processed into labeled training examples, a specialized model learns the structural patterns, this model is trained using an advanced training regimen, and finally, the trained model is used to sample and generate novel, structurally sound HTML output.
-
-## Module Relationships
-
-The following diagram illustrates the dependencies and flow between the primary components of the `design_generator` package.
+## Data flow
 
 ```mermaid
 graph TD
-    A[Existing Design JSONs] --> B(dataset_builder.py);
-    B --> C{Training Data};
-    C --> D(train.py);
-    D --> E[Trained Model Weights];
-    E --> F(model.py);
-    F --> G(generate.py);
-    G --> H[HTML Converter];
-    H --> I[Valid HTML Output];
-
-    subgraph DesignGenAI Package
-        B
-        D
-        F
-        G
-    end
+    A[Design JSON files] --> B(dataset_builder);
+    B --> C[training_data.npz];
+    C --> D(train);
+    D --> E[model.pt];
+    E --> F(generate);
+    R[Random 128-number vector] --> F;
+    F --> G[Four rectangles];
+    G --> H[HTML step in sources/0c16ae7e, not in this repository];
 ```
 
-## Module Descriptions
+1. **Data preparation.** `dataset_builder` reads each design JSON (`header`, `sidebar`, `content`, `footer`, each `null` or `{"x", "y", "width", "height"}`), scales the rectangles onto a 1000 x 800 canvas and writes two vectors per design. The 128-number input vector holds each region in 32 numbers (x, y, width, height, then three colour values fixed at 0.5, then zeros). The 512-number target holds the same values at 128 numbers per region. It also writes a label per design (`dashboard` if there is a sidebar, `landing` if three or more regions are present, otherwise `blog`).
+2. **Training.** `train` fits the network to map the input vector to the target vector with SGD and mean squared error. The labels in the `.npz` file are loaded but not used.
+3. **Generation.** `generate` draws a random 128-number vector from a standard normal distribution, runs the network, and reads the 512 numbers back as four rectangles (a region whose four coordinates have absolute values summing to less than 0.1 becomes `None`; the rest are clamped to the canvas). The `--type` value is checked against `landing`, `dashboard`, `blog` and copied into the output as `design_type`; it does not change the layout. Random inputs are not like the training inputs, which lie between 0 and 1, so the output is whatever the network extrapolates.
+4. **Rendering.** `generate` calls `generate_html_structure`, `generate_css` and `write_output` from `sources/0c16ae7e/`, a folder that is not in this repository. [design2web](https://github.com/Automate-Capture/design2web) has files with those function names.
 
-| Module | Role | Description |
-| :--- | :--- | :--- |
-| `dataset_builder.py` | Data Ingestion & Labeling | Responsible for ingesting a corpus of 50-100 existing design JSON files. It parses these files and assigns categorical labels (e.g., 'landing page', 'dashboard') to transform raw designs into structured, labeled training examples suitable for supervised learning. |
-| `model.py` | Model Definition | Defines the neural network architecture. This is a 2-layer network designed to take design type embeddings (representing the high-level design category) as input and output a vector representation corresponding to the expected JSON component structure. |
-| `train.py` | Training Orchestration | Manages the training lifecycle. It utilizes the `ane_trainer` (Assumed advanced training framework) to optimize the `model.py` architecture using the prepared dataset from `dataset_builder.py`, iteratively minimizing prediction error against the ground truth JSON structures. |
-| `generate.py` | Inference & Sampling | Takes the trained model weights. It samples from the learned distribution to generate novel, abstract JSON component vectors based on a desired design type. It then interfaces with an external HTML converter to render the structure. |
-| `design_generator/__main__.py` | Entry Point | Provides the primary command-line interface for users to interact with the system (e.g., running training, or initiating generation). |
-| `design_generator/__init__.py` | Package Initialization | Initializes the `design_generator` package, potentially exposing key functions or configurations. |
-| `tests/__init__.py` | Testing Suite | Contains unit and integration tests to ensure the correctness and robustness of all pipeline stages, especially structural validity checks. |
+## Modules
 
-## Data Flow Explanation
+| Module | Role |
+| :--- | :--- |
+| `design_generator/model.py` | `DesignGeneratorNet`: `Linear(128, 256)`, `ReLU`, `Linear(256, 512)` |
+| `design_generator/dataset_builder.py` | Loads design JSON files and writes `training_data.npz` |
+| `design_generator/train.py` | Trains the network and saves the weights. Uses `train_step` and `maybe_convert_to_ane` from `ane_trainer` if installed, local fallbacks otherwise |
+| `design_generator/generate.py` | Loads the weights, samples random inputs, converts outputs to rectangles and writes HTML through the external step |
+| `design_generator/__main__.py` | `python -m design_generator` runs `generate.main` |
+| `tests/` | pytest tests on small synthetic designs |
 
-The data flow within DesignGenAI follows a clear, sequential pipeline:
+## Tests
 
-1. **Data Preparation:** Raw design JSONs are fed into `dataset_builder.py`. This module performs parsing and classification, outputting a structured dataset containing `(Design_Type_Embedding, Target_JSON_Vector)` pairs.
-2. **Training:** `train.py` consumes this structured data. It initializes the model defined in `model.py` and iteratively feeds batches of data through the network, using the `ane_trainer` to adjust the model's weights until the network accurately maps design types to component structures.
-3. **Generation:** Once training is complete, the trained weights are loaded into the model structure within `generate.py`. The user specifies a target design type. `generate.py` samples from the model's output distribution to produce a novel JSON structure.
-4. **Output:** This generated JSON is passed to an external HTML converter (not explicitly a module here, but a necessary step). The final validation step ensures the resulting HTML meets the success criteria: 10 distinct, valid pages with over 80% structural integrity (correct nesting).
+The test suite has 159 tests. With the three design2web files copied into `sources/0c16ae7e/`, 158 passed and 1 failed in one run (about 3 minutes on a CPU). The failing test, `test_generation_count_and_validity`, checks that ten generated pages parse with Python's `HTMLParser` and that at least 8 are different; it passed when run alone. Model initialisation is not seeded, so that test can fail on some runs. Without the `sources/` folder, four test files fail on import and 65 tests run. Parsing with `HTMLParser` is a weak check of structure: it does not test nesting.

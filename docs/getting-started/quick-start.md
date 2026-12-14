@@ -1,125 +1,54 @@
-# 🚀 DesignGenAI Quick Start Guide
+# Quick start
 
-Welcome to DesignGenAI! This guide will get you up and running quickly to train a design generation model and generate high-quality HTML outputs.
+This makes twenty toy layouts, trains for a few seconds on the CPU, and generates three pages. The toy data only shows that the pieces connect; it is not a dataset. Finish [Installation](installation.md) first, including the `sources/0c16ae7e/` step.
 
-DesignGenAI is a package designed to learn design patterns from existing JSON blueprints and generate new, structurally valid HTML pages.
+Save this as `make_toy_designs.py` in the checkout:
 
-## Prerequisites
+```python
+import json
+from pathlib import Path
 
-Ensure you have the package installed:
+Path("designs").mkdir(exist_ok=True)
+for i in range(20):
+    h = 60 + 3 * i
+    with_sidebar = i % 2 == 0
+    design = {
+        "header": {"x": 0, "y": 0, "width": 1000, "height": h},
+        "sidebar": {"x": 0, "y": h, "width": 200 + 5 * i, "height": 640 - h} if with_sidebar else None,
+        "content": {"x": 200 if with_sidebar else 0, "y": h, "width": 800 if with_sidebar else 1000, "height": 640 - h},
+        "footer": {"x": 0, "y": 700, "width": 1000, "height": 100},
+    }
+    Path(f"designs/d{i}.json").write_text(json.dumps(design))
+```
+
+Then run:
 
 ```bash
-pip install design_genai
+python make_toy_designs.py
+python -m design_generator.dataset_builder --input-dir designs --output training_data.npz
+python -m design_generator.train --input training_data.npz --epochs 20 --output model.pt
+python -m design_generator.generate --model model.pt --type landing --count 3 --output out
 ```
 
-## Core Workflow Overview
+The last command writes `out/index_0/index.html` to `out/index_2/index.html`. `train` logs the loss per epoch; `generate` logs at warning level only, so it prints nothing on success.
 
-The typical workflow involves four main steps:
+## What to expect
 
-1. **Data Preparation:** Convert raw design JSONs into labeled training data.
-2. **Model Definition:** Define the neural network architecture.
-3. **Training:** Train the model using the prepared data.
-4. **Generation:** Sample from the trained model to produce new designs, which are then converted to HTML.
+In two CPU runs of these commands (20 toy designs, 20 epochs, unseeded) the final loss was about 0.0165 to 0.0178, a small drop from the first epoch. Layouts generated from the random inputs were not coherent: rectangles overlapped or had zero width. These runs are not recorded in the repository. All page colours are grey (`rgb(128, 128, 128)`), because no colour is learned.
 
----
+## Look at the layout without writing HTML
 
-## 🛠️ Usage Examples
-
-Here are three practical examples demonstrating the core functionalities of DesignGenAI.
-
-### Example 1: Building the Training Dataset
-
-Before training, you must convert your collection of existing design JSONs into a structured training dataset, assigning a label (e.g., 'landing page') to each design.
-
-This uses the `dataset_builder.py` module.
+This still needs the `sources/` folder, for the import:
 
 ```python
-from design_generator.dataset_builder import DatasetBuilder
+import numpy as np
+from design_generator.dataset_builder import DESIGN_TYPES
+from design_generator.generate import generate_design_spec, load_model, sample_design_embedding
 
-# Assume 'path/to/your/designs/' contains 50-100 design JSON files
-input_dir = "path/to/your/designs/"
-output_file = "training_data.jsonl"
-design_type_label = "landing page"
-
-builder = DatasetBuilder(input_dir)
-
-# Process and build the dataset
-print(f"Building dataset for type: {design_type_label}...")
-builder.build_dataset(label=design_type_label, output_path=output_file)
-
-print(f"✅ Dataset successfully built and saved to {output_file}")
+model = load_model("model.pt")
+rng = np.random.default_rng(42)
+embedding = sample_design_embedding("landing", DESIGN_TYPES, rng)
+print(generate_design_spec(model, embedding, "landing"))
 ```
 
-### Example 2: Training the Design Model
-
-Once you have your training data (e.g., `training_data.jsonl`), you can train the model using the `train.py` module, which leverages the internal `ane_trainer`.
-
-```python
-from design_generator.train import train_model
-
-# Paths defined in the previous step
-training_data_path = "training_data.jsonl"
-model_save_path = "trained_design_model.pth"
-
-print("🚀 Starting model training...")
-
-# Train the model using the ANE trainer backend
-success = train_model(
-    data_path=training_data_path,
-    model_output_path=model_save_path,
-    epochs=50,  # Adjust epochs based on convergence needs
-    batch_size=32
-)
-
-if success:
-    print(f"🎉 Model training complete! Saved to {model_save_path}")
-else:
-    print("❌ Model training failed.")
-```
-
-### Example 3: Generating and Validating HTML Pages
-
-With a trained model, you can now generate new design structures and convert them into usable HTML using `generate.py`.
-
-```python
-from design_generator.generate import DesignGenerator
-
-# Load the model trained in Example 2
-model_path = "trained_design_model.pth"
-generator = DesignGenerator(model_path=model_path)
-
-num_pages_to_generate = 10
-generated_html_files = []
-
-print(f"✨ Generating {num_pages_to_generate} distinct design blueprints...")
-
-for i in range(num_pages_to_generate):
-    # Sample a new design structure from the trained model
-    design_json = generator.sample_design()
-    
-    # Convert the generated JSON structure into a valid HTML string
-    html_output = generator.to_html(design_json)
-    
-    # Save the result
-    filename = f"generated_design_{i+1}.html"
-    with open(filename, 'w') as f:
-        f.write(html_output)
-    
-    generated_html_files.append(filename)
-
-print("\n=====================================================")
-print(f"✅ Success! Generated {len(generated_html_files)} HTML files.")
-print("Check the generated files for structural validity (80%+ target).")
-print("=====================================================")
-```
-
----
-
-## 📚 Module Reference
-
-| Module | Primary Function | Description |
-| :--- | :--- | :--- |
-| `dataset_builder.py` | `DatasetBuilder` | Handles ingestion of raw JSONs and conversion into labeled training samples. |
-| `model.py` | (Internal) | Defines the 2-layer network mapping embeddings to component vectors. |
-| `train.py` | `train_model` | Orchestrates the training process using the ANE trainer on the prepared dataset. |
-| `generate.py` | `DesignGenerator` | Loads the trained model, samples new designs, and converts the resulting JSON structure to HTML. |
+It prints a dictionary with the keys `header`, `sidebar`, `content`, `footer` (each `None` or `x`, `y`, `width`, `height`) and `design_type`.
