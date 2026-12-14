@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Generates designs from type embeddings using ANE-accelerated neural networks.">
+        <meta name="description" content="Trains a two-layer PyTorch network on page-layout rectangles and samples new layouts from random input vectors.">
       
       
         <meta name="author" content="Andrew Young">
@@ -452,10 +452,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
+  <a href="#what-it-does" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ✨ Features
+        What it does
       
     </span>
   </a>
@@ -463,10 +463,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Quick Start
+        Limits
       
     </span>
   </a>
@@ -474,10 +474,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#documentation" class="md-nav__link">
+  <a href="#pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📚 Documentation
+        Pages
       
     </span>
   </a>
@@ -742,10 +742,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
+  <a href="#what-it-does" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ✨ Features
+        What it does
       
     </span>
   </a>
@@ -753,10 +753,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Quick Start
+        Limits
       
     </span>
   </a>
@@ -764,10 +764,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#documentation" class="md-nav__link">
+  <a href="#pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📚 Documentation
+        Pages
       
     </span>
   </a>
@@ -795,69 +795,34 @@
 
 
 <h1 id="designgenai">DesignGenAI<a class="headerlink" href="#designgenai" title="Permanent link">&para;</a></h1>
-<div class="hero">
-  <h1 style="text-align: center;">DesignGenAI</h1>
-  <p style="text-align: center; font-size: 1.2em;">Generates high-fidelity, structurally valid designs from semantic type embeddings using ANE-accelerated neural networks.</p>
+<p>DesignGenAI trains a small two-layer PyTorch network on page layouts (a header, sidebar, content area and footer, each a rectangle) and samples new layouts from it by feeding it random numbers.</p>
+<div class="admonition note">
+<p class="admonition-title">Status</p>
+<p>An experimental implementation, run from a source checkout. The repository contains training and generation code and no trained model. It records no measurement of how good the generated layouts are; the tests use small synthetic inputs.</p>
 </div>
-
-<hr />
-<h2 id="features">✨ Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
-<p>DesignGenAI bridges the gap between abstract design intent and concrete, functional UI code. Our system leverages advanced neural architectures optimized for rapid, high-quality design synthesis.</p>
-<div class="row">
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-body text-center">
-        <i class="fas fa-database fa-3x text-primary mb-3"></i>
-        <h5 class="card-title">Semantic Data Conversion</h5>
-        <p class="card-text">Automatically transforms 50-100 existing design JSONs into structured, labeled training datasets for robust learning.</p>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-body text-center">
-        <i class="fas fa-brain fa-3x text-success mb-3"></i>
-        <h5 class="card-title">ANE-Accelerated Modeling</h5>
-        <p class="card-text">Utilizes specialized ANE-accelerated neural networks to map design type embeddings directly to component JSON vectors.</p>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-body text-center">
-        <i class="fas fa-code fa-3x text-warning mb-3"></i>
-        <h5 class="card-title">High-Fidelity Generation</h5>
-        <p class="card-text">Generates distinct, valid HTML pages, achieving over 80% structural validity from model output.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<hr />
-<h2 id="quick-start">🚀 Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
-<p>Getting started with DesignGenAI is straightforward. Clone the repository and install the necessary dependencies.</p>
-<div class="alert alert-info">
-  <strong>Installation Command:</strong>
-  <pre><code>pip install designgenai[all]</code></pre>
-</div>
-
-<div class="d-flex justify-content-center mt-4">
-  <a href="/getting-started/" class="btn btn-primary btn-lg me-3">
-    <i class="fas fa-arrow-right me-2"></i> Get Started Now
-  </a>
-  <a href="/api/" class="btn btn-outline-secondary btn-lg">
-    View API Docs
-  </a>
-</div>
-
-<hr />
-<h2 id="documentation">📚 Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
-<p>Explore the core components of the DesignGenAI pipeline:</p>
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/figures/pipeline-dark.svg">
+  <img src="assets/figures/pipeline-light.svg" alt="Training: a design JSON of four rectangles becomes a 128-number input and a 512-number target, and a two-layer network is trained to map one to the other. Generation: a random 128-number vector goes through the trained network, the 512 numbers that come out are turned back into four rectangles, and an HTML step that is not included in the repository would render them." width="820">
+</picture></p>
+<h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Dataset Builder:</strong> Learn how <code>dataset_builder.py</code> prepares your initial design corpus.</li>
-<li><strong>Model Architecture:</strong> Dive into <code>model.py</code> to understand the 2-layer embedding mapping.</li>
-<li><strong>Training Pipeline:</strong> Review <code>train.py</code> and the integration with <code>ane_trainer</code>.</li>
-<li><strong>Generation Flow:</strong> See how <code>generate.py</code> synthesizes and converts designs into HTML.</li>
+<li><strong><code>dataset_builder</code></strong> reads design JSON files (keys <code>header</code>, <code>sidebar</code>, <code>content</code>, <code>footer</code>, each <code>null</code> or <code>{"x", "y", "width", "height"}</code> in pixels), scales them onto a 1000 x 800 canvas and writes a 128-number input vector and a 512-number target vector per design to an <code>.npz</code> file.</li>
+<li><strong><code>train</code></strong> fits <code>DesignGeneratorNet</code> (<code>Linear</code>, <code>ReLU</code>, <code>Linear</code>; 128 to 256 to 512) with SGD and mean squared error and saves the weights.</li>
+<li><strong><code>generate</code></strong> draws a random 128-number vector from a standard normal distribution, runs the network and reads the 512 numbers back as four rectangles. The design type (<code>landing</code>, <code>dashboard</code>, <code>blog</code>) is checked against that list and copied into the output; it does not change the layout.</li>
+</ul>
+<p>Colours are not learned. Every present region gets the constant 0.5, so the generated pages are grey.</p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<ul>
+<li>No trained model and no evaluation of the generated layouts are in the repository. The earlier claim of "over 80% structural validity" has no recorded result behind it.</li>
+<li><code>generate</code> imports <code>html_generator.py</code> and <code>output_writer.py</code> from a <code>sources/0c16ae7e/</code> folder that is not in the repository. Without them the module fails on import. See <a href="getting-started/installation/">Installation</a>.</li>
+<li>"ANE" refers to the Apple Neural Engine. <code>train</code> calls a function from the separate <code>ane-trainer</code> package if it is installed and otherwise runs a plain PyTorch step on the CPU. No Neural Engine run was made.</li>
+</ul>
+<h2 id="pages">Pages<a class="headerlink" href="#pages" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="getting-started/installation/">Installation</a> and <a href="getting-started/quick-start/">Quick start</a>: the commands, run end to end on toy data.</li>
+<li><a href="architecture/">Architecture</a>: the modules and the data flow.</li>
+<li><a href="reference/">API reference</a>: the functions and command-line flags.</li>
+<li><a href="research/">Research</a>: what the project is and what it does not show.</li>
 </ul>
 
 

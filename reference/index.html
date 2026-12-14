@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Generates designs from type embeddings using ANE-accelerated neural networks.">
+        <meta name="description" content="Trains a two-layer PyTorch network on page-layout rectangles and samples new layouts from random input vectors.">
       
       
         <meta name="author" content="Andrew Young">
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#designgenai-api-reference" class="md-skip">
+        <a href="#api-reference" class="md-skip">
           Skip to content
         </a>
       
@@ -623,22 +623,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#package-overview" class="md-nav__link">
+  <a href="#design_generatormodel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Package Overview
+        design_generator.model
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Package Overview">
+    <nav class="md-nav" aria-label="design_generator.model">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#design_generator__init__py" class="md-nav__link">
+  <a href="#designgeneratornetinput_dim128-hidden_dim256-output_dim512" class="md-nav__link">
     <span class="md-ellipsis">
       
-        design_generator/__init__.py
+        DesignGeneratorNet(input_dim=128, hidden_dim=256, output_dim=512)
       
     </span>
   </a>
@@ -651,187 +651,35 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-modules" class="md-nav__link">
+  <a href="#design_generatordataset_builder" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Modules
+        design_generator.dataset_builder
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Core Modules">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#design_generatordataset_builderpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/dataset_builder.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/dataset_builder.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#build_datasetdata_dir-str-output_path-str-dict" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        build_dataset(data_dir: str, output_path: str) -&gt; dict
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design_generatormodelpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/model.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/model.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#designmodelnnmodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DesignModel(nn.Module)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design_generatortrainpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/train.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/train.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#train_modelmodel-designmodel-dataset_path-str-epochs-int-10-designmodel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        train_model(model: DesignModel, dataset_path: str, epochs: int = 10) -&gt; DesignModel
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design_generatorgeneratepy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/generate.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/generate.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#generate_html_pagesmodel-designmodel-num_pages-int-10-liststr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        generate_html_pages(model: DesignModel, num_pages: int = 10) -&gt; list[str]
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design_generator__main__py" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/__main__.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/__main__.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#main" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        main()
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#testing-suite" class="md-nav__link">
+  <a href="#design_generatortrain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Testing Suite
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Testing Suite">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#tests__init__py" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tests/__init__.py
+        design_generator.train
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#design_generatorgenerate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        design_generator.generate
+      
+    </span>
+  </a>
   
 </li>
       
@@ -924,22 +772,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#package-overview" class="md-nav__link">
+  <a href="#design_generatormodel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Package Overview
+        design_generator.model
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Package Overview">
+    <nav class="md-nav" aria-label="design_generator.model">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#design_generator__init__py" class="md-nav__link">
+  <a href="#designgeneratornetinput_dim128-hidden_dim256-output_dim512" class="md-nav__link">
     <span class="md-ellipsis">
       
-        design_generator/__init__.py
+        DesignGeneratorNet(input_dim=128, hidden_dim=256, output_dim=512)
       
     </span>
   </a>
@@ -952,187 +800,35 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-modules" class="md-nav__link">
+  <a href="#design_generatordataset_builder" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Modules
+        design_generator.dataset_builder
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Core Modules">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#design_generatordataset_builderpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/dataset_builder.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/dataset_builder.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#build_datasetdata_dir-str-output_path-str-dict" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        build_dataset(data_dir: str, output_path: str) -&gt; dict
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design_generatormodelpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/model.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/model.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#designmodelnnmodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DesignModel(nn.Module)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design_generatortrainpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/train.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/train.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#train_modelmodel-designmodel-dataset_path-str-epochs-int-10-designmodel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        train_model(model: DesignModel, dataset_path: str, epochs: int = 10) -&gt; DesignModel
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design_generatorgeneratepy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/generate.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/generate.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#generate_html_pagesmodel-designmodel-num_pages-int-10-liststr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        generate_html_pages(model: DesignModel, num_pages: int = 10) -&gt; list[str]
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design_generator__main__py" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        design_generator/__main__.py
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="design_generator/__main__.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#main" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        main()
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#testing-suite" class="md-nav__link">
+  <a href="#design_generatortrain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Testing Suite
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Testing Suite">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#tests__init__py" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tests/__init__.py
+        design_generator.train
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#design_generatorgenerate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        design_generator.generate
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1156,116 +852,97 @@
   
 
 
-<h1 id="designgenai-api-reference">DesignGenAI API Reference<a class="headerlink" href="#designgenai-api-reference" title="Permanent link">&para;</a></h1>
-<p>DesignGenAI is a framework designed to generate structured, valid HTML designs based on learned patterns from existing design datasets.</p>
-<hr />
-<h2 id="package-overview">Package Overview<a class="headerlink" href="#package-overview" title="Permanent link">&para;</a></h2>
-<p>The core functionality resides within the <code>design_generator</code> package.</p>
-<h3 id="design_generator__init__py"><code>design_generator/__init__.py</code><a class="headerlink" href="#design_generator__init__py" title="Permanent link">&para;</a></h3>
-<p>This module initializes the package and typically exposes high-level entry points.</p>
-<p><strong>Functions/Classes:</strong>
-*   <em>(No specific public functions/classes defined in the scope, serves as package initializer.)</em></p>
-<hr />
-<h2 id="core-modules">Core Modules<a class="headerlink" href="#core-modules" title="Permanent link">&para;</a></h2>
-<h3 id="design_generatordataset_builderpy"><code>design_generator/dataset_builder.py</code><a class="headerlink" href="#design_generatordataset_builderpy" title="Permanent link">&para;</a></h3>
-<p>Handles the ingestion and transformation of raw design JSON files into structured training datasets, including assigning categorical labels.</p>
-<p><strong>Functions:</strong></p>
-<h4 id="build_datasetdata_dir-str-output_path-str-dict"><code>build_dataset(data_dir: str, output_path: str) -&gt; dict</code><a class="headerlink" href="#build_datasetdata_dir-str-output_path-str-dict" title="Permanent link">&para;</a></h4>
-<ul>
-<li><strong>Signature:</strong> <code>build_dataset(data_dir: str, output_path: str) -&gt; dict</code></li>
-<li><strong>Description:</strong> Scans the specified directory (<code>data_dir</code>) for existing design JSONs. It processes 50-100 samples, extracts structural features, and assigns a categorical label (e.g., 'landing page', 'dashboard') to each sample. The resulting labeled dataset is saved to <code>output_path</code>.</li>
-<li><strong>Returns:</strong> A dictionary summarizing the dataset creation process (e.g., <code>{'total_samples': 75, 'labels_found': [...]}</code>).</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.dataset_builder</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_dataset</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">results</span> <span class="o">=</span> <span class="n">build_dataset</span><span class="p">(</span><span class="s1">&#39;./raw_designs&#39;</span><span class="p">,</span> <span class="s1">&#39;./training_data.json&#39;</span><span class="p">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Dataset built with </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="s1">&#39;total_samples&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> samples.&quot;</span><span class="p">)</span>
-</code></pre></div></li>
-</ul>
-<h3 id="design_generatormodelpy"><code>design_generator/model.py</code><a class="headerlink" href="#design_generatormodelpy" title="Permanent link">&para;</a></h3>
-<p>Defines the neural network architecture responsible for mapping high-level design type embeddings to low-level JSON component vectors.</p>
-<p><strong>Classes:</strong></p>
-<h4 id="designmodelnnmodule"><code>DesignModel(nn.Module)</code><a class="headerlink" href="#designmodelnnmodule" title="Permanent link">&para;</a></h4>
-<ul>
-<li><strong>Signature:</strong> <code>class DesignModel(nn.Module)</code></li>
-<li><strong>Description:</strong> A two-layer neural network. It accepts an embedding vector representing the design type (e.g., 'landing page') and outputs a vector representing the structural components of the target JSON design.</li>
-<li><strong>Attributes:</strong><ul>
-<li><code>embedding_dim</code>: Dimension of the input design type embedding.</li>
-<li><code>output_dim</code>: Dimension of the resulting JSON component vector.</li>
-</ul>
-</li>
-<li><strong>Methods:</strong><ul>
-<li><code>forward(self, design_embedding: Tensor) -&gt; Tensor</code>: Performs the forward pass through the two layers.</li>
-</ul>
-</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">DesignModel</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Assuming embedding size is 32 and output vector size is 128</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">DesignModel</span><span class="p">(</span><span class="n">embedding_dim</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">output_dim</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">dummy_input</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">output_vector</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">dummy_input</span><span class="p">)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Output vector shape: </span><span class="si">{</span><span class="n">output_vector</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-</code></pre></div></li>
-</ul>
-<h3 id="design_generatortrainpy"><code>design_generator/train.py</code><a class="headerlink" href="#design_generatortrainpy" title="Permanent link">&para;</a></h3>
-<p>Manages the training loop, utilizing the <code>ane_trainer</code> utility to optimize the <code>DesignModel</code> on the prepared dataset.</p>
-<p><strong>Functions:</strong></p>
-<h4 id="train_modelmodel-designmodel-dataset_path-str-epochs-int-10-designmodel"><code>train_model(model: DesignModel, dataset_path: str, epochs: int = 10) -&gt; DesignModel</code><a class="headerlink" href="#train_modelmodel-designmodel-dataset_path-str-epochs-int-10-designmodel" title="Permanent link">&para;</a></h4>
-<ul>
-<li><strong>Signature:</strong> <code>train_model(model: DesignModel, dataset_path: str, epochs: int = 10) -&gt; DesignModel</code></li>
-<li><strong>Description:</strong> Initializes and runs the training process using the ANE (Adaptive Neural Engine) trainer. It loads the dataset from <code>dataset_path</code> and iteratively updates the model weights over the specified number of epochs.</li>
-<li><strong>Returns:</strong> The trained <code>DesignModel</code> instance.</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">DesignModel</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.train</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_model</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Setup (assuming model and data are ready)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">DesignModel</span><span class="p">(</span><span class="n">embedding_dim</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">output_dim</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">trained_model</span> <span class="o">=</span> <span class="n">train_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s1">&#39;./training_data.json&#39;</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Model training complete.&quot;</span><span class="p">)</span>
-</code></pre></div></li>
-</ul>
-<h3 id="design_generatorgeneratepy"><code>design_generator/generate.py</code><a class="headerlink" href="#design_generatorgeneratepy" title="Permanent link">&para;</a></h3>
-<p>Uses the trained model to sample new design structures and converts the resulting abstract vectors into concrete, valid HTML code.</p>
-<p><strong>Functions:</strong></p>
-<h4 id="generate_html_pagesmodel-designmodel-num_pages-int-10-liststr"><code>generate_html_pages(model: DesignModel, num_pages: int = 10) -&gt; list[str]</code><a class="headerlink" href="#generate_html_pagesmodel-designmodel-num_pages-int-10-liststr" title="Permanent link">&para;</a></h4>
-<ul>
-<li><strong>Signature:</strong> <code>generate_html_pages(model: DesignModel, num_pages: int = 10) -&gt; list[str]</code></li>
-<li><strong>Description:</strong> Samples design type embeddings, passes them through the trained <code>model</code> to obtain component vectors, and then feeds these vectors into the internal HTML converter. It aims to produce <code>num_pages</code> distinct and structurally valid HTML strings (target validity: 80%+).</li>
-<li><strong>Returns:</strong> A list of strings, where each string is a complete, generated HTML page.</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.generate</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_html_pages</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Assume &#39;trained_model&#39; is loaded from a previous step</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">html_outputs</span> <span class="o">=</span> <span class="n">generate_html_pages</span><span class="p">(</span><span class="n">trained_model</span><span class="p">,</span> <span class="n">num_pages</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">html</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">html_outputs</span><span class="p">):</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;--- Page </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2"> ---&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="c1"># In a real scenario, you would save this to a file</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">html</span><span class="p">[:</span><span class="mi">200</span><span class="p">]</span> <span class="o">+</span> <span class="s2">&quot;...&quot;</span><span class="p">)</span>
-</code></pre></div></li>
-</ul>
-<h3 id="design_generator__main__py"><code>design_generator/__main__.py</code><a class="headerlink" href="#design_generator__main__py" title="Permanent link">&para;</a></h3>
-<p>Provides a command-line interface (CLI) entry point for orchestrating the entire design generation pipeline.</p>
-<p><strong>Functions:</strong></p>
-<h4 id="main"><code>main()</code><a class="headerlink" href="#main" title="Permanent link">&para;</a></h4>
-<ul>
-<li><strong>Signature:</strong> <code>main()</code></li>
-<li><strong>Description:</strong> Orchestrates the workflow: 1. Builds the dataset. 2. Initializes and trains the model. 3. Generates and outputs the final HTML pages. It handles argument parsing for configuration (e.g., input directories, epochs).</li>
-<li><strong>Example Usage (via CLI):</strong>
-    <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python<span class="w"> </span>-m<span class="w"> </span>design_generator<span class="w"> </span>--data-dir<span class="w"> </span>./raw_designs<span class="w"> </span>--epochs<span class="w"> </span><span class="m">100</span>
-</code></pre></div></li>
-</ul>
-<hr />
-<h2 id="testing-suite">Testing Suite<a class="headerlink" href="#testing-suite" title="Permanent link">&para;</a></h2>
-<h3 id="tests__init__py"><code>tests/__init__.py</code><a class="headerlink" href="#tests__init__py" title="Permanent link">&para;</a></h3>
-<p>Contains unit and integration tests for the components of the <code>design_generator</code> package.</p>
-<p><strong>Functions/Classes:</strong>
-*   <em>(Contains test fixtures and test cases for <code>dataset_builder</code>, <code>model</code>, etc.)</em></p>
-<p><strong>Example Usage (in a test file):</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tests.test_dataset_builder</span><span class="w"> </span><span class="kn">import</span> <span class="n">test_dataset_creation</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">test_dataset_creation</span><span class="p">()</span>
-</code></pre></div></p>
+<h1 id="api-reference">API reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h1>
+<p>Everything is in the <code>design_generator</code> package. <code>design_generator.generate</code> needs the <code>sources/0c16ae7e/</code> folder described in <a href="../getting-started/installation/">Installation</a> before it can be imported.</p>
+<h2 id="design_generatormodel"><code>design_generator.model</code><a class="headerlink" href="#design_generatormodel" title="Permanent link">&para;</a></h2>
+<h3 id="designgeneratornetinput_dim128-hidden_dim256-output_dim512"><code>DesignGeneratorNet(input_dim=128, hidden_dim=256, output_dim=512)</code><a class="headerlink" href="#designgeneratornetinput_dim128-hidden_dim256-output_dim512" title="Permanent link">&para;</a></h3>
+<p>A <code>torch.nn.Module</code>: <code>fc1 = Linear(input_dim, hidden_dim)</code>, <code>ReLU</code>, <code>fc2 = Linear(hidden_dim, output_dim)</code>. <code>forward(x)</code> takes <code>(batch, 128)</code> and returns <code>(batch, 512)</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">DesignGeneratorNet</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">DesignGeneratorNet</span><span class="p">()</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">))</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># torch.Size([1, 512])</span>
+</code></pre></div>
+<h2 id="design_generatordataset_builder"><code>design_generator.dataset_builder</code><a class="headerlink" href="#design_generatordataset_builder" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>load_designs(directory)</code></td>
+<td style="text-align: left;">Loads the design JSON files in a directory</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vectorize_design(design_json, seed=42)</code></td>
+<td style="text-align: left;">Returns <code>(design_vector[128], component_vector[512])</code>. The seed sets NumPy's global random state; the output does not depend on it</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>assign_labels(design_jsons)</code></td>
+<td style="text-align: left;">Returns integer labels into <code>DESIGN_TYPES</code> from which regions are present</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DESIGN_TYPES</code></td>
+<td style="text-align: left;"><code>landing</code>, <code>dashboard</code>, <code>blog</code></td>
+</tr>
+</tbody>
+</table>
+<p>Command line: <code>python -m design_generator.dataset_builder --input-dir DIR --output FILE.npz [--seed 42] [--count N]</code>. <code>--count</code> limits how many designs are loaded.</p>
+<h2 id="design_generatortrain"><code>design_generator.train</code><a class="headerlink" href="#design_generatortrain" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>load_training_data(input_file)</code></td>
+<td style="text-align: left;">Loads the <code>.npz</code> file</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>create_data_loader(design_vectors, component_vectors, batch_size)</code></td>
+<td style="text-align: left;">Yields batches</td>
+</tr>
+</tbody>
+</table>
+<p>Command line: <code>python -m design_generator.train --input FILE.npz [--epochs 5] [--batch-size 8] [--output model.pt] [--log-file loss.json] [--learning-rate 0.01]</code>. The optimiser is SGD and the loss is mean squared error. <code>--log-file</code> writes the loss per epoch as JSON.</p>
+<h2 id="design_generatorgenerate"><code>design_generator.generate</code><a class="headerlink" href="#design_generatorgenerate" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>load_model(model_path)</code></td>
+<td style="text-align: left;">Loads weights into <code>DesignGeneratorNet</code> in eval mode</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>sample_design_embedding(design_type, design_types_list, rng)</code></td>
+<td style="text-align: left;">Returns 128 numbers from a standard normal distribution. The design type is ignored</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>generate_design_spec(model, embedding, design_type_label)</code></td>
+<td style="text-align: left;">Returns the four regions and <code>design_type</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>inverse_vectorize_design(component_vector)</code></td>
+<td style="text-align: left;">Turns 512 numbers into four regions on a 1000 x 800 canvas</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>generate_html(design_spec, index, output_dir)</code></td>
+<td style="text-align: left;">Writes <code>output_dir/index_&lt;index&gt;/index.html</code> through the external HTML step; returns the path, or <code>None</code> on failure</td>
+</tr>
+</tbody>
+</table>
+<p>Command line: <code>python -m design_generator.generate --model model.pt [--type landing] [--count 10] [--output ./] [--seed 42]</code> (also <code>python -m design_generator</code>).</p>
 
 
 

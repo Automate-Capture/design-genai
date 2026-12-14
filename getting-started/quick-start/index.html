@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Generates designs from type embeddings using ANE-accelerated neural networks.">
+        <meta name="description" content="Trains a two-layer PyTorch network on page-layout rectangles and samples new layouts from random input vectors.">
       
       
         <meta name="author" content="Andrew Young">
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#designgenai-quick-start-guide" class="md-skip">
+        <a href="#quick-start" class="md-skip">
           Skip to content
         </a>
       
@@ -566,10 +566,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#prerequisites" class="md-nav__link">
+  <a href="#what-to-expect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prerequisites
+        What to expect
       
     </span>
   </a>
@@ -577,71 +577,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-workflow-overview" class="md-nav__link">
+  <a href="#look-at-the-layout-without-writing-html" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Workflow Overview
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#usage-examples" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        🛠️ Usage Examples
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="🛠️ Usage Examples">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-1-building-the-training-dataset" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 1: Building the Training Dataset
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-2-training-the-design-model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 2: Training the Design Model
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-3-generating-and-validating-html-pages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 3: Generating and Validating HTML Pages
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        📚 Module Reference
+        Look at the layout without writing HTML
       
     </span>
   </a>
@@ -799,10 +738,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#prerequisites" class="md-nav__link">
+  <a href="#what-to-expect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prerequisites
+        What to expect
       
     </span>
   </a>
@@ -810,71 +749,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-workflow-overview" class="md-nav__link">
+  <a href="#look-at-the-layout-without-writing-html" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Workflow Overview
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#usage-examples" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        🛠️ Usage Examples
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="🛠️ Usage Examples">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-1-building-the-training-dataset" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 1: Building the Training Dataset
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-2-training-the-design-model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 2: Training the Design Model
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-3-generating-and-validating-html-pages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 3: Generating and Validating HTML Pages
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        📚 Module Reference
+        Look at the layout without writing HTML
       
     </span>
   </a>
@@ -901,130 +779,45 @@
   
 
 
-<h1 id="designgenai-quick-start-guide">🚀 DesignGenAI Quick Start Guide<a class="headerlink" href="#designgenai-quick-start-guide" title="Permanent link">&para;</a></h1>
-<p>Welcome to DesignGenAI! This guide will get you up and running quickly to train a design generation model and generate high-quality HTML outputs.</p>
-<p>DesignGenAI is a package designed to learn design patterns from existing JSON blueprints and generate new, structurally valid HTML pages.</p>
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Ensure you have the package installed:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>design_genai
+<h1 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h1>
+<p>This makes twenty toy layouts, trains for a few seconds on the CPU, and generates three pages. The toy data only shows that the pieces connect; it is not a dataset. Finish <a href="../installation/">Installation</a> first, including the <code>sources/0c16ae7e/</code> step.</p>
+<p>Save this as <code>make_toy_designs.py</code> in the checkout:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"designs"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">h</span> <span class="o">=</span> <span class="mi">60</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">i</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">with_sidebar</span> <span class="o">=</span> <span class="n">i</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">design</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="s2">"header"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">:</span> <span class="n">h</span><span class="p">},</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="s2">"sidebar"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="n">h</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="mi">200</span> <span class="o">+</span> <span class="mi">5</span> <span class="o">*</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">:</span> <span class="mi">640</span> <span class="o">-</span> <span class="n">h</span><span class="p">}</span> <span class="k">if</span> <span class="n">with_sidebar</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="s2">"content"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">200</span> <span class="k">if</span> <span class="n">with_sidebar</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="n">h</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="mi">800</span> <span class="k">if</span> <span class="n">with_sidebar</span> <span class="k">else</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">:</span> <span class="mi">640</span> <span class="o">-</span> <span class="n">h</span><span class="p">},</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="s2">"footer"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mi">700</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">:</span> <span class="mi">100</span><span class="p">},</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="p">}</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s2">"designs/d</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">design</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="core-workflow-overview">Core Workflow Overview<a class="headerlink" href="#core-workflow-overview" title="Permanent link">&para;</a></h2>
-<p>The typical workflow involves four main steps:</p>
-<ol>
-<li><strong>Data Preparation:</strong> Convert raw design JSONs into labeled training data.</li>
-<li><strong>Model Definition:</strong> Define the neural network architecture.</li>
-<li><strong>Training:</strong> Train the model using the prepared data.</li>
-<li><strong>Generation:</strong> Sample from the trained model to produce new designs, which are then converted to HTML.</li>
-</ol>
-<hr />
-<h2 id="usage-examples">🛠️ Usage Examples<a class="headerlink" href="#usage-examples" title="Permanent link">&para;</a></h2>
-<p>Here are three practical examples demonstrating the core functionalities of DesignGenAI.</p>
-<h3 id="example-1-building-the-training-dataset">Example 1: Building the Training Dataset<a class="headerlink" href="#example-1-building-the-training-dataset" title="Permanent link">&para;</a></h3>
-<p>Before training, you must convert your collection of existing design JSONs into a structured training dataset, assigning a label (e.g., 'landing page') to each design.</p>
-<p>This uses the <code>dataset_builder.py</code> module.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.dataset_builder</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetBuilder</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Assume &#39;path/to/your/designs/&#39; contains 50-100 design JSON files</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">input_dir</span> <span class="o">=</span> <span class="s2">&quot;path/to/your/designs/&quot;</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">output_file</span> <span class="o">=</span> <span class="s2">&quot;training_data.jsonl&quot;</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">design_type_label</span> <span class="o">=</span> <span class="s2">&quot;landing page&quot;</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">builder</span> <span class="o">=</span> <span class="n">DatasetBuilder</span><span class="p">(</span><span class="n">input_dir</span><span class="p">)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Process and build the dataset</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Building dataset for type: </span><span class="si">{</span><span class="n">design_type_label</span><span class="si">}</span><span class="s2">...&quot;</span><span class="p">)</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">builder</span><span class="o">.</span><span class="n">build_dataset</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="n">design_type_label</span><span class="p">,</span> <span class="n">output_path</span><span class="o">=</span><span class="n">output_file</span><span class="p">)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;✅ Dataset successfully built and saved to </span><span class="si">{</span><span class="n">output_file</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<p>Then run:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>make_toy_designs.py
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>-m<span class="w"> </span>design_generator.dataset_builder<span class="w"> </span>--input-dir<span class="w"> </span>designs<span class="w"> </span>--output<span class="w"> </span>training_data.npz
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python<span class="w"> </span>-m<span class="w"> </span>design_generator.train<span class="w"> </span>--input<span class="w"> </span>training_data.npz<span class="w"> </span>--epochs<span class="w"> </span><span class="m">20</span><span class="w"> </span>--output<span class="w"> </span>model.pt
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>python<span class="w"> </span>-m<span class="w"> </span>design_generator.generate<span class="w"> </span>--model<span class="w"> </span>model.pt<span class="w"> </span>--type<span class="w"> </span>landing<span class="w"> </span>--count<span class="w"> </span><span class="m">3</span><span class="w"> </span>--output<span class="w"> </span>out
 </code></pre></div>
-<h3 id="example-2-training-the-design-model">Example 2: Training the Design Model<a class="headerlink" href="#example-2-training-the-design-model" title="Permanent link">&para;</a></h3>
-<p>Once you have your training data (e.g., <code>training_data.jsonl</code>), you can train the model using the <code>train.py</code> module, which leverages the internal <code>ane_trainer</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.train</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_model</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Paths defined in the previous step</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">training_data_path</span> <span class="o">=</span> <span class="s2">&quot;training_data.jsonl&quot;</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">model_save_path</span> <span class="o">=</span> <span class="s2">&quot;trained_design_model.pth&quot;</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;🚀 Starting model training...&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Train the model using the ANE trainer backend</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">success</span> <span class="o">=</span> <span class="n">train_model</span><span class="p">(</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">data_path</span><span class="o">=</span><span class="n">training_data_path</span><span class="p">,</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">model_output_path</span><span class="o">=</span><span class="n">model_save_path</span><span class="p">,</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">epochs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>  <span class="c1"># Adjust epochs based on convergence needs</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="p">)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="k">if</span> <span class="n">success</span><span class="p">:</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;🎉 Model training complete! Saved to </span><span class="si">{</span><span class="n">model_save_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;❌ Model training failed.&quot;</span><span class="p">)</span>
+<p>The last command writes <code>out/index_0/index.html</code> to <code>out/index_2/index.html</code>. <code>train</code> logs the loss per epoch; <code>generate</code> logs at warning level only, so it prints nothing on success.</p>
+<h2 id="what-to-expect">What to expect<a class="headerlink" href="#what-to-expect" title="Permanent link">&para;</a></h2>
+<p>In two CPU runs of these commands (20 toy designs, 20 epochs, unseeded) the final loss was about 0.0165 to 0.0178, a small drop from the first epoch. Layouts generated from the random inputs were not coherent: rectangles overlapped or had zero width. These runs are not recorded in the repository. All page colours are grey (<code>rgb(128, 128, 128)</code>), because no colour is learned.</p>
+<h2 id="look-at-the-layout-without-writing-html">Look at the layout without writing HTML<a class="headerlink" href="#look-at-the-layout-without-writing-html" title="Permanent link">&para;</a></h2>
+<p>This still needs the <code>sources/</code> folder, for the import:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.dataset_builder</span><span class="w"> </span><span class="kn">import</span> <span class="n">DESIGN_TYPES</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.generate</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_design_spec</span><span class="p">,</span> <span class="n">load_model</span><span class="p">,</span> <span class="n">sample_design_embedding</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">load_model</span><span class="p">(</span><span class="s2">"model.pt"</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">embedding</span> <span class="o">=</span> <span class="n">sample_design_embedding</span><span class="p">(</span><span class="s2">"landing"</span><span class="p">,</span> <span class="n">DESIGN_TYPES</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">generate_design_spec</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">embedding</span><span class="p">,</span> <span class="s2">"landing"</span><span class="p">))</span>
 </code></pre></div>
-<h3 id="example-3-generating-and-validating-html-pages">Example 3: Generating and Validating HTML Pages<a class="headerlink" href="#example-3-generating-and-validating-html-pages" title="Permanent link">&para;</a></h3>
-<p>With a trained model, you can now generate new design structures and convert them into usable HTML using <code>generate.py</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">design_generator.generate</span><span class="w"> </span><span class="kn">import</span> <span class="n">DesignGenerator</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Load the model trained in Example 2</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">model_path</span> <span class="o">=</span> <span class="s2">&quot;trained_design_model.pth&quot;</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">generator</span> <span class="o">=</span> <span class="n">DesignGenerator</span><span class="p">(</span><span class="n">model_path</span><span class="o">=</span><span class="n">model_path</span><span class="p">)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">num_pages_to_generate</span> <span class="o">=</span> <span class="mi">10</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">generated_html_files</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;✨ Generating </span><span class="si">{</span><span class="n">num_pages_to_generate</span><span class="si">}</span><span class="s2"> distinct design blueprints...&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_pages_to_generate</span><span class="p">):</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="c1"># Sample a new design structure from the trained model</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">design_json</span> <span class="o">=</span> <span class="n">generator</span><span class="o">.</span><span class="n">sample_design</span><span class="p">()</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="c1"># Convert the generated JSON structure into a valid HTML string</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="n">html_output</span> <span class="o">=</span> <span class="n">generator</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">design_json</span><span class="p">)</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="c1"># Save the result</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="n">filename</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;generated_design_</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">.html&quot;</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">html_output</span><span class="p">)</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="n">generated_html_files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=====================================================&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;✅ Success! Generated </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">generated_html_files</span><span class="p">)</span><span class="si">}</span><span class="s2"> HTML files.&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Check the generated files for structural validity (80%+ target).&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;=====================================================&quot;</span><span class="p">)</span>
-</code></pre></div>
-<hr />
-<h2 id="module-reference">📚 Module Reference<a class="headerlink" href="#module-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Module</th>
-<th style="text-align: left;">Primary Function</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>dataset_builder.py</code></td>
-<td style="text-align: left;"><code>DatasetBuilder</code></td>
-<td style="text-align: left;">Handles ingestion of raw JSONs and conversion into labeled training samples.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>model.py</code></td>
-<td style="text-align: left;">(Internal)</td>
-<td style="text-align: left;">Defines the 2-layer network mapping embeddings to component vectors.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>train.py</code></td>
-<td style="text-align: left;"><code>train_model</code></td>
-<td style="text-align: left;">Orchestrates the training process using the ANE trainer on the prepared dataset.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>generate.py</code></td>
-<td style="text-align: left;"><code>DesignGenerator</code></td>
-<td style="text-align: left;">Loads the trained model, samples new designs, and converts the resulting JSON structure to HTML.</td>
-</tr>
-</tbody>
-</table>
+<p>It prints a dictionary with the keys <code>header</code>, <code>sidebar</code>, <code>content</code>, <code>footer</code> (each <code>None</code> or <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>) and <code>design_type</code>.</p>
 
 
 

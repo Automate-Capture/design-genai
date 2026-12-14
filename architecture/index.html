@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Generates designs from type embeddings using ANE-accelerated neural networks.">
+        <meta name="description" content="Trains a two-layer PyTorch network on page-layout rectangles and samples new layouts from random input vectors.">
       
       
         <meta name="author" content="Andrew Young">
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#architecture-designgenai" class="md-skip">
+        <a href="#architecture" class="md-skip">
           Skip to content
         </a>
       
@@ -596,10 +596,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#system-overview" class="md-nav__link">
+  <a href="#data-flow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        System Overview
+        Data flow
       
     </span>
   </a>
@@ -607,10 +607,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#module-relationships" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Module Relationships
+        Modules
       
     </span>
   </a>
@@ -618,21 +618,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#module-descriptions" class="md-nav__link">
+  <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Module Descriptions
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#data-flow-explanation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Data Flow Explanation
+        Tests
       
     </span>
   </a>
@@ -755,10 +744,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#system-overview" class="md-nav__link">
+  <a href="#data-flow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        System Overview
+        Data flow
       
     </span>
   </a>
@@ -766,10 +755,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#module-relationships" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Module Relationships
+        Modules
       
     </span>
   </a>
@@ -777,21 +766,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#module-descriptions" class="md-nav__link">
+  <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Module Descriptions
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#data-flow-explanation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Data Flow Explanation
+        Tests
       
     </span>
   </a>
@@ -818,83 +796,61 @@
   
 
 
-<h1 id="architecture-designgenai">Architecture: DesignGenAI<a class="headerlink" href="#architecture-designgenai" title="Permanent link">&para;</a></h1>
-<p>DesignGenAI is a generative AI framework designed to automate the creation of valid, structured web designs (represented as JSON) from high-level design type specifications. The system leverages deep learning to learn the mapping between abstract design concepts (like "landing page" or "dashboard") and the concrete structural components required to build them. The architecture is modular, separating data preparation, model definition, training, and final generation into distinct, manageable components.</p>
-<h2 id="system-overview">System Overview<a class="headerlink" href="#system-overview" title="Permanent link">&para;</a></h2>
-<p>The core objective of DesignGenAI is to bridge the gap between design intent and executable code structure. It achieves this by training a neural network to predict the JSON structure of a design based on its categorical type. The pipeline flows sequentially: raw design data is processed into labeled training examples, a specialized model learns the structural patterns, this model is trained using an advanced training regimen, and finally, the trained model is used to sample and generate novel, structurally sound HTML output.</p>
-<h2 id="module-relationships">Module Relationships<a class="headerlink" href="#module-relationships" title="Permanent link">&para;</a></h2>
-<p>The following diagram illustrates the dependencies and flow between the primary components of the <code>design_generator</code> package.</p>
+<h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
+<p>DesignGenAI is four small modules in the <code>design_generator</code> package: read designs, define a network, train it, and sample from it. It learns to reproduce page-layout rectangles; it does not learn a mapping from a design type to a layout.</p>
+<h2 id="data-flow">Data flow<a class="headerlink" href="#data-flow" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD
-    A[Existing Design JSONs] --&gt; B(dataset_builder.py);
-    B --&gt; C{Training Data};
-    C --&gt; D(train.py);
-    D --&gt; E[Trained Model Weights];
-    E --&gt; F(model.py);
-    F --&gt; G(generate.py);
-    G --&gt; H[HTML Converter];
-    H --&gt; I[Valid HTML Output];
-
-    subgraph DesignGenAI Package
-        B
-        D
-        F
-        G
-    end</code></pre>
-<h2 id="module-descriptions">Module Descriptions<a class="headerlink" href="#module-descriptions" title="Permanent link">&para;</a></h2>
+    A[Design JSON files] --&gt; B(dataset_builder);
+    B --&gt; C[training_data.npz];
+    C --&gt; D(train);
+    D --&gt; E[model.pt];
+    E --&gt; F(generate);
+    R[Random 128-number vector] --&gt; F;
+    F --&gt; G[Four rectangles];
+    G --&gt; H[HTML step in sources/0c16ae7e, not in this repository];</code></pre>
+<ol>
+<li><strong>Data preparation.</strong> <code>dataset_builder</code> reads each design JSON (<code>header</code>, <code>sidebar</code>, <code>content</code>, <code>footer</code>, each <code>null</code> or <code>{"x", "y", "width", "height"}</code>), scales the rectangles onto a 1000 x 800 canvas and writes two vectors per design. The 128-number input vector holds each region in 32 numbers (x, y, width, height, then three colour values fixed at 0.5, then zeros). The 512-number target holds the same values at 128 numbers per region. It also writes a label per design (<code>dashboard</code> if there is a sidebar, <code>landing</code> if three or more regions are present, otherwise <code>blog</code>).</li>
+<li><strong>Training.</strong> <code>train</code> fits the network to map the input vector to the target vector with SGD and mean squared error. The labels in the <code>.npz</code> file are loaded but not used.</li>
+<li><strong>Generation.</strong> <code>generate</code> draws a random 128-number vector from a standard normal distribution, runs the network, and reads the 512 numbers back as four rectangles (a region whose four coordinates have absolute values summing to less than 0.1 becomes <code>None</code>; the rest are clamped to the canvas). The <code>--type</code> value is checked against <code>landing</code>, <code>dashboard</code>, <code>blog</code> and copied into the output as <code>design_type</code>; it does not change the layout. Random inputs are not like the training inputs, which lie between 0 and 1, so the output is whatever the network extrapolates.</li>
+<li><strong>Rendering.</strong> <code>generate</code> calls <code>generate_html_structure</code>, <code>generate_css</code> and <code>write_output</code> from <code>sources/0c16ae7e/</code>, a folder that is not in this repository. <a href="https://github.com/Automate-Capture/design2web">design2web</a> has files with those function names.</li>
+</ol>
+<h2 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Module</th>
 <th style="text-align: left;">Role</th>
-<th style="text-align: left;">Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>dataset_builder.py</code></td>
-<td style="text-align: left;">Data Ingestion &amp; Labeling</td>
-<td style="text-align: left;">Responsible for ingesting a corpus of 50-100 existing design JSON files. It parses these files and assigns categorical labels (e.g., 'landing page', 'dashboard') to transform raw designs into structured, labeled training examples suitable for supervised learning.</td>
+<td style="text-align: left;"><code>design_generator/model.py</code></td>
+<td style="text-align: left;"><code>DesignGeneratorNet</code>: <code>Linear(128, 256)</code>, <code>ReLU</code>, <code>Linear(256, 512)</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>model.py</code></td>
-<td style="text-align: left;">Model Definition</td>
-<td style="text-align: left;">Defines the neural network architecture. This is a 2-layer network designed to take design type embeddings (representing the high-level design category) as input and output a vector representation corresponding to the expected JSON component structure.</td>
+<td style="text-align: left;"><code>design_generator/dataset_builder.py</code></td>
+<td style="text-align: left;">Loads design JSON files and writes <code>training_data.npz</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>train.py</code></td>
-<td style="text-align: left;">Training Orchestration</td>
-<td style="text-align: left;">Manages the training lifecycle. It utilizes the <code>ane_trainer</code> (Assumed advanced training framework) to optimize the <code>model.py</code> architecture using the prepared dataset from <code>dataset_builder.py</code>, iteratively minimizing prediction error against the ground truth JSON structures.</td>
+<td style="text-align: left;"><code>design_generator/train.py</code></td>
+<td style="text-align: left;">Trains the network and saves the weights. Uses <code>train_step</code> and <code>maybe_convert_to_ane</code> from <code>ane_trainer</code> if installed, local fallbacks otherwise</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>generate.py</code></td>
-<td style="text-align: left;">Inference &amp; Sampling</td>
-<td style="text-align: left;">Takes the trained model weights. It samples from the learned distribution to generate novel, abstract JSON component vectors based on a desired design type. It then interfaces with an external HTML converter to render the structure.</td>
+<td style="text-align: left;"><code>design_generator/generate.py</code></td>
+<td style="text-align: left;">Loads the weights, samples random inputs, converts outputs to rectangles and writes HTML through the external step</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>design_generator/__main__.py</code></td>
-<td style="text-align: left;">Entry Point</td>
-<td style="text-align: left;">Provides the primary command-line interface for users to interact with the system (e.g., running training, or initiating generation).</td>
+<td style="text-align: left;"><code>python -m design_generator</code> runs <code>generate.main</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>design_generator/__init__.py</code></td>
-<td style="text-align: left;">Package Initialization</td>
-<td style="text-align: left;">Initializes the <code>design_generator</code> package, potentially exposing key functions or configurations.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>tests/__init__.py</code></td>
-<td style="text-align: left;">Testing Suite</td>
-<td style="text-align: left;">Contains unit and integration tests to ensure the correctness and robustness of all pipeline stages, especially structural validity checks.</td>
+<td style="text-align: left;"><code>tests/</code></td>
+<td style="text-align: left;">pytest tests on small synthetic designs</td>
 </tr>
 </tbody>
 </table>
-<h2 id="data-flow-explanation">Data Flow Explanation<a class="headerlink" href="#data-flow-explanation" title="Permanent link">&para;</a></h2>
-<p>The data flow within DesignGenAI follows a clear, sequential pipeline:</p>
-<ol>
-<li><strong>Data Preparation:</strong> Raw design JSONs are fed into <code>dataset_builder.py</code>. This module performs parsing and classification, outputting a structured dataset containing <code>(Design_Type_Embedding, Target_JSON_Vector)</code> pairs.</li>
-<li><strong>Training:</strong> <code>train.py</code> consumes this structured data. It initializes the model defined in <code>model.py</code> and iteratively feeds batches of data through the network, using the <code>ane_trainer</code> to adjust the model's weights until the network accurately maps design types to component structures.</li>
-<li><strong>Generation:</strong> Once training is complete, the trained weights are loaded into the model structure within <code>generate.py</code>. The user specifies a target design type. <code>generate.py</code> samples from the model's output distribution to produce a novel JSON structure.</li>
-<li><strong>Output:</strong> This generated JSON is passed to an external HTML converter (not explicitly a module here, but a necessary step). The final validation step ensures the resulting HTML meets the success criteria: 10 distinct, valid pages with over 80% structural integrity (correct nesting).</li>
-</ol>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
+<p>The test suite has 159 tests. With the three design2web files copied into <code>sources/0c16ae7e/</code>, 158 passed and 1 failed in one run (about 3 minutes on a CPU). The failing test, <code>test_generation_count_and_validity</code>, checks that ten generated pages parse with Python's <code>HTMLParser</code> and that at least 8 are different; it passed when run alone. Model initialisation is not seeded, so that test can fail on some runs. Without the <code>sources/</code> folder, four test files fail on import and 65 tests run. Parsing with <code>HTMLParser</code> is a weak check of structure: it does not test nesting.</p>
 
 
 

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Generates designs from type embeddings using ANE-accelerated neural networks.">
+        <meta name="description" content="Trains a two-layer PyTorch network on page-layout rectangles and samples new layouts from random input vectors.">
       
       
         <meta name="author" content="Andrew Young">
@@ -538,10 +538,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#from-pypi" class="md-nav__link">
+  <a href="#files-that-generate-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From PyPI
+        Files that generate needs
       
     </span>
   </a>
@@ -549,21 +549,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#from-source" class="md-nav__link">
+  <a href="#optional-ane-trainer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From Source
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#requirements" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Requirements
+        Optional: ane-trainer
       
     </span>
   </a>
@@ -749,10 +738,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#from-pypi" class="md-nav__link">
+  <a href="#files-that-generate-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From PyPI
+        Files that generate needs
       
     </span>
   </a>
@@ -760,21 +749,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#from-source" class="md-nav__link">
+  <a href="#optional-ane-trainer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From Source
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#requirements" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Requirements
+        Optional: ane-trainer
       
     </span>
   </a>
@@ -802,19 +780,20 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<h2 id="from-pypi">From PyPI<a class="headerlink" href="#from-pypi" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>design-genai
+<p>The package is not on PyPI. Install it from a clone (Python 3.10 or later):</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Automate-Capture/design-genai.git
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>design-genai
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </code></pre></div>
-<h2 id="from-source">From Source<a class="headerlink" href="#from-source" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Automate-Capture/design-genai.git
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>design-genai
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[dev]&quot;</span>
+<p>The repository is <code>design-genai</code>; the Python package is <code>design_generator</code>. The dependencies are NumPy and PyTorch (<code>pytest</code> and <code>ruff</code> with the <code>dev</code> extra).</p>
+<h2 id="files-that-generate-needs">Files that <code>generate</code> needs<a class="headerlink" href="#files-that-generate-needs" title="Permanent link">&para;</a></h2>
+<p><code>design_generator.generate</code> loads <code>html_generator.py</code> and <code>output_writer.py</code> from <code>sources/0c16ae7e/</code> in the checkout at import time and fails with <code>FileNotFoundError</code> if they are missing. That includes <code>python -m design_generator</code>. They are not in this repository. If you have a <a href="https://github.com/Automate-Capture/design2web">design2web</a> checkout next to this one, copy its files:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>sources/0c16ae7e
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cp<span class="w"> </span>../design2web/html_generator.py<span class="w"> </span>../design2web/output_writer.py<span class="w"> </span>../design2web/types.py<span class="w"> </span>sources/0c16ae7e/
 </code></pre></div>
-<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Python &gt;= 3.10</li>
-<li>Dependencies: design_generator, importlib, numpy, torch</li>
-</ul>
+<p>(<code>types.py</code> is needed because those two files load it from their own folder.) Without this step only <code>design_generator.model</code>, <code>dataset_builder</code> and <code>train</code> can be used. Because the folder is found relative to the checkout, use an editable install (<code>-e</code>) or run from the checkout.</p>
+<h2 id="optional-ane-trainer">Optional: ane-trainer<a class="headerlink" href="#optional-ane-trainer" title="Permanent link">&para;</a></h2>
+<p><code>train</code> uses <code>train_step</code> and <code>maybe_convert_to_ane</code> from <a href="https://github.com/Automate-Capture/ane-trainer">ane-trainer</a> if it is installed, and local fallbacks otherwise. The run with <code>ane_trainer</code> installed was not tested.</p>
 
 
 
