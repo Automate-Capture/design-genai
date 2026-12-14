@@ -1,4 +1,4 @@
-"""Design Generator package for neural design generation with ANE training."""
+"""Design Generator: a two-layer network trained on page-layout rectangles, sampled from random inputs."""
 
 __version__ = "0.1.0"
 

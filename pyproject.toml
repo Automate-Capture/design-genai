@@ -5,14 +5,14 @@ build-backend = "hatchling.build"
 [project]
 name = "design-genai"
 version = "0.1.0"
-description = "Generates designs from type embeddings using ANE-accelerated neural networks."
+description = "Trains a two-layer PyTorch network on page-layout rectangles and samples new layouts from random input vectors."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
     { name = "Andrew Young", email = "research@automate-capture.com" },
 ]
-keywords = ["generative", "design", "neural-network", "ANE", "machine-learning"]
+keywords = ["generative", "design", "layout", "neural-network", "pytorch"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -44,6 +44,9 @@ Homepage = "https://github.com/Automate-Capture/design-genai"
 Documentation = "https://automate-capture.github.io/design-genai/"
 Repository = "https://github.com/Automate-Capture/design-genai"
 Issues = "https://github.com/Automate-Capture/design-genai/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["design_generator"]
 
 [tool.ruff]
 line-length = 100

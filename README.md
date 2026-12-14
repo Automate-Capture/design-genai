@@ -33,7 +33,7 @@ cd design-genai
 pip install numpy torch
 ```
 
-The repository is `design-genai`; the Python package is `design_generator`. Run the commands below from the checkout (Python 3.10 or later). Installing the checkout with pip is untested.
+The repository is `design-genai`; the Python package is `design_generator`. Run the commands below from the checkout (Python 3.10 or later). `pip install -e .` works; use an editable install, because `generate` looks for `sources/` next to the package.
 
 `design_generator.generate` loads three files at import time and fails with `FileNotFoundError` if they are missing, including for `python -m design_generator`. They are not in this repository. If you have a [design2web](https://github.com/Automate-Capture/design2web) checkout next to this one, copy its files:
 
@@ -73,7 +73,7 @@ python -m design_generator.train --input training_data.npz --epochs 20 --output 
 python -m design_generator.generate --model model.pt --type landing --count 3 --output out
 ```
 
-The last command writes `out/index_0/index.html` to `out/index_2/index.html` (the program logs at warning level only, so it prints nothing on success). In one CPU run of these commands (20 toy designs, 20 epochs) the loss went from 0.0168 to 0.0165, and layouts generated from the random inputs were not coherent: rectangles overlapped or had zero width. That run is not recorded in the repository. All page colours are grey (`rgb(128, 128, 128)`), because no colour is learned.
+The last command writes `out/index_0/index.html` to `out/index_2/index.html` (the program logs at warning level only, so it prints nothing on success). In two unseeded CPU runs of these commands (20 toy designs, 20 epochs) the final loss was between 0.0165 and 0.0178, a small drop from the first epoch, and layouts generated from the random inputs were not coherent: rectangles overlapped or had zero width. Those runs are not recorded in the repository. All page colours are grey (`rgb(128, 128, 128)`), because no colour is learned.
 
 The spec can also be inspected without writing HTML (this still needs the `sources/` folder, for the import):
 
